@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRETSА GAMES — Admin Upgrade Starter</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{font-family:Arial,sans-serif;color:#172033;background:#f4f6fa}
+body{margin:0}header{background:#123b2c;color:white;padding:20px}
+main{max-width:900px;margin:24px auto;padding:0 16px}
+section{background:white;border-radius:12px;padding:18px;margin:14px 0}
+input,button{padding:11px;margin:5px 0;max-width:100%}
+button{background:#176b48;color:white;border:0;border-radius:7px}
+small{color:#5b6472}.notice{background:#fff4d6;padding:12px;border-radius:8px}
+</style>
+</head>
+<body>
+<header><h1>GRETSА GAMES</h1><p>Phases 6–13 upgrade starter</p></header>
+<main>
+<div class="notice"><b>Starter scaffold only.</b> Do not replace your existing live portal with this file. Merge it into your original project after testing.</div>
+<section>
+<h2>Supabase connection</h2>
+<label>Project URL<br><input id="url" type="url" placeholder="https://YOUR-PROJECT.supabase.co" style="width:95%"></label><br>
+<label>Publishable / anon key<br><input id="key" type="text" placeholder="Public publishable key" style="width:95%"></label><br>
+<button id="connect">Connect</button><p id="status"><small>Not connected.</small></p>
+</section>
+<section>
+<h2>Admin sign in</h2>
+<input id="email" type="email" placeholder="Admin email"><br>
+<input id="password" type="password" placeholder="Password"><br>
+<button id="signin">Sign in</button><button id="signout">Sign out</button>
+<p id="authstatus"><small>Not signed in.</small></p>
+</section>
+<section>
+<h2>Document upload queue</h2>
+<p>Upload is restricted by Supabase Storage policies to authorized admins. Files remain private.</p>
+<input id="file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg"><br>
+<button id="upload">Upload document</button>
+<p id="uploadstatus"><small>No upload yet.</small></p>
+</section>
+<section>
+<h2>Public portal integration</h2>
+<p>Your existing public pages (fixtures, results, teams, standings, news and media) should remain in your original project. This starter does not replace or recreate those pages.</p>
+</section>
+</main>
+<script>
+let client=null;
+const $=id=>document.getElementById(id);
+$("connect").onclick=()=>{
+ try{
+  client=supabase.createClient($("url").value.trim(),$("key").value.trim());
+  $("status").textContent="Client initialized. Test sign-in with an authorized account.";
+ }catch(e){$("status").textContent=e.message}
+};
+$("signin").onclick=async()=>{
+ if(!client)return $("authstatus").textContent="Connect Supabase first.";
+ const {data,error}=await client.auth.signInWithPassword({email:$("email").value,password:$("password").value});
+ $("authstatus").textContent=error?error.message:"Signed in.";
+};
+$("signout").onclick=async()=>{
+ if(client) await client.auth.signOut();
+ $("authstatus").textContent="Signed out.";
+};
+$("upload").onclick=async()=>{
+ if(!client)return $("uploadstatus").textContent="Connect Supabase first.";
+ const f=$("file").files[0]; if(!f)return $("uploadstatus").textContent="Choose a file first.";
+ const {data:{user}}=await client.auth.getUser();
+ if(!user)return $("uploadstatus").textContent="Sign in first.";
+ const safe=f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const path=user.id+"/"+Date.now()+"_"+safe;
+ const {error:storageError}=await client.storage.from("sports-documents").upload(path,f);
+ if(storageError)return $("uploadstatus").textContent=storageError.message;
+ const {error:rowError}=await client.from("documents").insert({uploaded_by:user.id,file_name:f.name,storage_path:path,status:"uploaded"});
+ $("uploadstatus").textContent=rowError?"File stored, but queue record failed: "+rowError.message:"Uploaded to private storage and added to document queue.";
+};
+</script>
+</body></html>
