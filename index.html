@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRETSА GAMES | Gretsa University Sports</title>
+<meta name="description" content="Gretsa University games and sports portal: fixtures, results, teams, news and Sports Lens.">
+<style>
+:root{--green:#08783e;--dark:#09231a;--gold:#e6b84a;--bg:#f3f6f4;--card:#fff;--muted:#63716b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#14231b}
+header{background:linear-gradient(135deg,#062d1b,#08783e);color:white;padding:24px 16px 18px}
+.wrap{max-width:1100px;margin:auto}header h1{margin:0;font-size:1.8rem;letter-spacing:.03em}header p{margin:.4rem 0;color:#dcefe5}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 0}nav button{white-space:nowrap;border:1px solid #ffffff55;background:#ffffff18;color:white;border-radius:999px;padding:9px 13px}
+nav button.active,nav button:hover{background:white;color:var(--green)}
+main{max-width:1100px;margin:auto;padding:18px}section{display:none}section.active{display:block}
+.hero{background:linear-gradient(135deg,#0b5832,#178b51);color:white;padding:25px;border-radius:18px;margin:8px 0 20px}
+.hero h2{font-size:1.6rem;margin:0 0 8px}.hero p{max-width:700px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.card{background:var(--card);border-radius:15px;padding:16px;box-shadow:0 2px 12px #102b1a12;border:1px solid #e1eae4}
+.card h3{margin:.2rem 0 .6rem}.tag{display:inline-block;background:#e0f3e8;color:#086337;padding:4px 8px;border-radius:30px;font-size:.8rem}
+.muted{color:var(--muted)}table{border-collapse:collapse;width:100%;background:white;border-radius:12px;overflow:hidden}th,td{text-align:left;padding:10px;border-bottom:1px solid #e6ece8}th{background:#e9f3ed}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}input,select,textarea{padding:10px;border:1px solid #cbd8cf;border-radius:9px;font:inherit;width:100%;background:white}button.action{background:var(--green);color:white;border:0;padding:10px 14px;border-radius:9px;font:inherit;cursor:pointer}button.secondary{background:#e4eee8;color:#145b36;border:0;padding:9px 12px;border-radius:9px;cursor:pointer}button.danger{background:#b63838;color:white;border:0;padding:8px 10px;border-radius:8px}
+label{font-size:.9rem;font-weight:600;display:block;margin:10px 0 5px}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+footer{text-align:center;padding:28px;color:var(--muted)}.notice{border-left:4px solid var(--gold);background:#fff7df;padding:12px;border-radius:8px;margin:14px 0}
+.adminbox{border:2px dashed #c8d9cf;border-radius:14px;padding:15px;margin-top:12px}.hidden{display:none}.sportbtn{display:flex;align-items:center;gap:10px}
+img.gallery{width:100%;height:180px;object-fit:cover;border-radius:10px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>GRETSА GAMES</h1><p>Gretsa University · Games & Sports Portal</p>
+<nav>
+<button class="active" data-tab="home">Home</button><button data-tab="sports">Sports</button><button data-tab="fixtures">Fixtures</button><button data-tab="results">Results</button><button data-tab="teams">Teams</button><button data-tab="standings">Standings</button><button data-tab="news">News</button><button data-tab="lens">Sports Lens</button><button data-tab="stats">Statistics</button><button data-tab="admin">Admin / Manage</button>
+</nav></div></header>
+<main>
+<section id="home" class="active">
+<div class="hero"><h2>Celebrating Gretsa University Sport</h2><p>Fixtures, match results, teams, sports news, achievements and visual coverage from Gretsa University games.</p><button class="action" onclick="showTab('fixtures')">View fixtures</button> <button class="secondary" onclick="showTab('results')">Match results</button></div>
+<div class="grid" id="homeCards"></div><h2>Latest updates</h2><div id="homeNews" class="grid"></div>
+<div class="notice"><b>Historical data notice:</b> Some sample entries are historical and have not been independently verified against official score sheets. Confirm records before treating them as official.</div>
+</section>
+<section id="sports"><h2>Sports</h2><p class="muted">Sports categories represented in this portal.</p><div id="sportsGrid" class="grid"></div></section>
+<section id="fixtures"><h2>Fixtures</h2><div class="toolbar"><select id="fixtureFilter" onchange="renderFixtures()"><option value="">All sports</option></select></div><div id="fixtureList"></div></section>
+<section id="results"><h2>Results</h2><div class="toolbar"><select id="resultFilter" onchange="renderResults()"><option value="">All sports</option></select></div><div id="resultList"></div></section>
+<section id="teams"><h2>Teams</h2><div id="teamList" class="grid"></div></section>
+<section id="standings"><h2>Standings</h2><p class="muted">Sample Roll Ball standings from the earlier prototype. Verify against official records.</p><div id="standingsList"></div></section>
+<section id="news"><h2>Sports News & Notices</h2><div id="newsList" class="grid"></div></section>
+<section id="lens"><h2>Gretsa Sports Lens</h2><p class="muted">Gallery items can be added through the management area. For now, gallery records are browser-local; image URLs are optional.</p><div id="galleryList" class="grid"></div></section>
+<section id="stats"><h2>Sports records overview</h2><div id="statsGrid" class="grid"></div></section>
+<section id="admin"><h2>Management area</h2><div class="notice">This combined version is a local prototype. It has no secure administrator login, shared online database or real image-upload service. Records saved here remain in this browser on this device.</div>
+<div class="toolbar"><button class="secondary" onclick="exportData()">Export backup (JSON)</button><label class="secondary" style="display:inline-block;padding:8px">Import backup <input type="file" id="importFile" accept=".json" onchange="importData(event)" style="max-width:220px"></label><button class="danger" onclick="resetData()">Reset to sample data</button></div>
+<div class="adminbox"><h3>Add fixture</h3><div class="formgrid"><div><label>Sport</label><select id="fxSport"></select></div><div><label>Date</label><input id="fxDate" type="date"></div><div><label>Opponent / fixture</label><input id="fxMatch" placeholder="Gretsa vs opponent"></div><div><label>Venue</label><input id="fxVenue" placeholder="Venue"></div><div><label>Category</label><input id="fxCat" placeholder="Men / Women / Open"></div></div><button class="action" onclick="addFixture()">Save fixture</button></div>
+<div class="adminbox"><h3>Add result</h3><div class="formgrid"><div><label>Sport</label><select id="rsSport"></select></div><div><label>Date</label><input id="rsDate" type="date"></div><div><label>Match</label><input id="rsMatch" placeholder="Gretsa vs opponent"></div><div><label>Score</label><input id="rsScore" placeholder="2–1"></div><div><label>Category</label><input id="rsCat" placeholder="Men / Women / Open"></div></div><button class="action" onclick="addResult()">Save result</button></div>
+<div class="adminbox"><h3>Add news</h3><label>Headline</label><input id="nwTitle"><label>Story</label><textarea id="nwText" rows="3"></textarea><button class="action" onclick="addNews()">Publish locally</button></div>
+<div class="adminbox"><h3>Add team</h3><div class="formgrid"><div><label>Sport</label><select id="tmSport"></select></div><div><label>Team name / category</label><input id="tmName"></div><div><label>Captain</label><input id="tmCaptain"></div><div><label>Coach</label><input id="tmCoach"></div></div><label>Description</label><textarea id="tmDesc"></textarea><button class="action" onclick="addTeam()">Save team</button></div>
+<div class="adminbox"><h3>Add Sports Lens gallery record</h3><label>Title</label><input id="glTitle"><label>Sport</label><select id="glSport"></select><label>Image URL (optional)</label><input id="glUrl" placeholder="https://..."><label>Caption</label><textarea id="glCaption"></textarea><button class="action" onclick="addGallery()">Save gallery record</button></div>
+<h3>Current records (delete)</h3><div id="manageList"></div>
+</section>
+</main><footer>GRETSА GAMES · Gretsa University Games & Sports · Portal prototype</footer>
+<script>
+const SPORTS=["Football","Handball","Basketball","Volleyball","Netball","Roll Ball","Table Tennis","Lawn Tennis","Athletics","Other"];
+const initial={
+fixtures:[
+{sport:"Basketball",date:"2026-01-31",match:"JKUAT StrayKats vs Gretsa",venue:"Kenyatta University",category:""},
+{sport:"Basketball",date:"2026-02-15",match:"Gretsa vs SPU",venue:"Kenyatta University",category:""},
+{sport:"Handball",date:"2026-02-14",match:"Gretsa vs MKU",venue:"Kenyatta University",category:""},
+{sport:"Handball",date:"2026-02-28",match:"Gretsa vs KU Parklands",venue:"Mt Kenya University",category:""},
+{sport:"Handball",date:"2026-03-01",match:"JKUAT vs Gretsa",venue:"Mt Kenya University",category:""},
+{sport:"Handball",date:"2026-03-14",match:"KU vs Gretsa",venue:"Mt Kenya University",category:""},
+{sport:"Volleyball",date:"2026-02-15",match:"MNUC vs Gretsa",venue:"Kenyatta University",category:""},
+{sport:"Volleyball",date:"2026-02-15",match:"KCA (W) vs Gretsa (W)",venue:"Kenyatta University",category:"Women"},
+{sport:"Volleyball",date:"2026-02-28",match:"JKUAT VolleyKats (W) vs Gretsa (W)",venue:"Mt Kenya University",category:"Women"},
+{sport:"Volleyball",date:"2026-03-15",match:"SPU vs Gretsa",venue:"Mt Kenya University",category:""},
+{sport:"Football",date:"2026-01-31",match:"USIU vs Gretsa",venue:"Kenyatta University",category:""},
+{sport:"Football",date:"2026-02-15",match:"JKUAT Panthers vs Gretsa",venue:"Kenyatta University",category:""},
+{sport:"Football",date:"2026-02-21",match:"Gretsa vs SPU",venue:"Kenyatta University",category:""},
+{sport:"Football",date:"2026-03-01",match:"MKU vs Gretsa",venue:"Mt Kenya University",category:""},
+{sport:"Netball",date:"2026-02-01",match:"MNUC (W) vs Gretsa (W)",venue:"Kenyatta University",category:"Women"},
+{sport:"Netball",date:"2026-02-15",match:"Daystar Falcons (W) vs Gretsa (W)",venue:"Kenyatta University",category:"Women"},
+{sport:"Netball",date:"2026-02-28",match:"Gretsa (W) vs SPU (W)",venue:"Mt Kenya University",category:"Women"},
+{sport:"Netball",date:"2026-03-15",match:"Gretsa (W) vs Daystar City Falcons (W)",venue:"Mt Kenya University",category:"Women"}
+],
+results:[
+{sport:"Roll Ball",date:"2026-01-24",match:"KU vs Gretsa (Men)",score:"11–01",category:"Men",note:"Sample historical record"},
+{sport:"Roll Ball",date:"2026-01-24",match:"KU vs Gretsa (Women)",score:"10–00",category:"Women",note:"Sample historical record"},
+{sport:"Roll Ball",date:"2026-01-24",match:"MKU vs Gretsa (Men)",score:"05–00",category:"Men",note:"Sample historical record"}
+],
+teams:[],news:[],gallery:[],
+standings:[
+{sport:"Roll Ball",category:"Men",rows:[["KU",5],["JKUAT",3],["SPU",2],["MKU",2],["Gretsa",0]]},
+{sport:"Roll Ball",category:"Women",rows:[["KU",4],["JKUAT",4],["SPU",3],["Gretsa",1],["MKU",0]]}
+]};
+let data;
+try{data=JSON.parse(localStorage.getItem("ggcombined"))||structuredClone(initial)}catch(e){data=structuredClone(initial)}
+function save(){localStorage.setItem("ggcombined",JSON.stringify(data));renderAll()}
+function showTab(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function table(items,cols){if(!items.length)return "<p class='muted'>No records yet.</p>";return `<div style="overflow:auto"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${items.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+function fillSelect(id){let el=document.getElementById(id);if(!el)return;el.innerHTML=SPORTS.map(s=>`<option>${s}</option>`).join("")}
+function renderSports(){document.getElementById("sportsGrid").innerHTML=SPORTS.map(s=>`<div class="card sportbtn"><span class="tag">SPORT</span><h3>${s}</h3></div>`).join("");document.getElementById("homeCards").innerHTML=SPORTS.slice(0,6).map(s=>`<div class="card"><span class="tag">SPORT</span><h3>${s}</h3><p class="muted">Gretsa University sports</p></div>`).join("")}
+function renderFixtures(){let f=document.getElementById("fixtureFilter")?.value||"";let arr=data.fixtures.filter(x=>!f||x.sport===f).sort((a,b)=>(a.date||"").localeCompare(b.date||""));document.getElementById("fixtureList").innerHTML=table(arr.map(x=>[esc(x.date),esc(x.sport),esc(x.category),esc(x.match),esc(x.venue)]),["Date","Sport","Category","Fixture","Venue"])}
+function renderResults(){let f=document.getElementById("resultFilter")?.value||"";let arr=data.results.filter(x=>!f||x.sport===f);document.getElementById("resultList").innerHTML=table(arr.map(x=>[esc(x.date),esc(x.sport),esc(x.category),esc(x.match),esc(x.score),esc(x.note||"")]),["Date","Sport","Category","Match","Score","Notes"])}
+function renderTeams(){document.getElementById("teamList").innerHTML=data.teams.length?data.teams.map(t=>`<div class="card"><span class="tag">${esc(t.sport)}</span><h3>${esc(t.name)}</h3><p>Captain: ${esc(t.captain||"—")}<br>Coach: ${esc(t.coach||"—")}</p><p>${esc(t.desc||"")}</p></div>`).join(""):"<p class='muted'>Team profiles will appear here when added.</p>"}
+function renderStandings(){document.getElementById("standingsList").innerHTML=data.standings.map(s=>`<h3>${esc(s.sport)} · ${esc(s.category)}</h3>${table(s.rows.map((r,i)=>[i+1,esc(r[0]),esc(r[1])]),["Pos","Team","Points"])}`).join("")}
+function renderNews(){let html=data.news.map(n=>`<div class="card"><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p><small class="muted">${esc(n.date||"")}</small></div>`).join("");document.getElementById("newsList").innerHTML=html||"<p class='muted'>News and announcements will appear here.</p>";document.getElementById("homeNews").innerHTML=html||"<p class='muted'>No news added yet.</p>"}
+function renderGallery(){document.getElementById("galleryList").innerHTML=data.gallery.length?data.gallery.map(g=>`<div class="card">${g.url?`<img class="gallery" src="${esc(g.url)}" alt="${esc(g.title)}" loading="lazy">`:"<div class='hero' style='margin:0;padding:30px'>Sports Lens</div>"}<h3>${esc(g.title)}</h3><span class="tag">${esc(g.sport)}</span><p>${esc(g.caption||"")}</p></div>`).join(""):"<p class='muted'>Sports Lens photos will appear here.</p>"}
+function renderStats(){let counts=[["Sports",SPORTS.length],["Fixtures",data.fixtures.length],["Results",data.results.length],["Teams",data.teams.length],["News",data.news.length],["Gallery records",data.gallery.length]];document.getElementById("statsGrid").innerHTML=counts.map(c=>`<div class="card"><p class="muted">${c[0]}</p><h2>${c[1]}</h2></div>`).join("")}
+function renderManage(){let kinds=[["Fixtures",data.fixtures],["Results",data.results],["News",data.news],["Teams",data.teams],["Gallery",data.gallery]];document.getElementById("manageList").innerHTML=kinds.map(([name,arr])=>`<h4>${name} (${arr.length})</h4>${arr.length?arr.map((x,i)=>`<div class="card" style="margin:6px 0"><span>${esc(x.match||x.title||x.name||"record")} · ${esc(x.sport||"")}</span><button class="danger" style="float:right" onclick="removeRecord('${name}',${i})">Delete</button></div>`).join(""):"<p class='muted'>None</p>"}`).join("")}
+function renderAll(){renderSports();renderFixtures();renderResults();renderTeams();renderStandings();renderNews();renderGallery();renderStats();renderManage();["fixtureFilter","resultFilter"].forEach(id=>{let el=document.getElementById(id);if(el&&el.options.length<=1)el.innerHTML='<option value="">All sports</option>'+SPORTS.map(s=>`<option>${s}</option>`).join("")});["fxSport","rsSport","tmSport","glSport"].forEach(fillSelect)}
+function addFixture(){data.fixtures.push({sport:fxSport.value,date:fxDate.value,match:fxMatch.value,venue:fxVenue.value,category:fxCat.value});save();fxMatch.value=fxVenue.value=fxCat.value=""}
+function addResult(){data.results.push({sport:rsSport.value,date:rsDate.value,match:rsMatch.value,score:rsScore.value,category:rsCat.value});save();rsMatch.value=rsScore.value=rsCat.value=""}
+function addNews(){if(!nwTitle.value.trim())return alert("Enter a headline");data.news.push({title:nwTitle.value,text:nwText.value,date:new Date().toLocaleDateString()});save();nwTitle.value=nwText.value=""}
+function addTeam(){if(!tmName.value.trim())return alert("Enter a team name");data.teams.push({sport:tmSport.value,name:tmName.value,captain:tmCaptain.value,coach:tmCoach.value,desc:tmDesc.value});save();tmName.value=tmCaptain.value=tmCoach.value=tmDesc.value=""}
+function addGallery(){if(!glTitle.value.trim())return alert("Enter a title");data.gallery.push({title:glTitle.value,sport:glSport.value,url:glUrl.value,caption:glCaption.value});save();glTitle.value=glUrl.value=glCaption.value=""}
+function removeRecord(name,i){let key={Fixtures:"fixtures",Results:"results",News:"news",Teams:"teams",Gallery:"gallery"}[name];data[key].splice(i,1);save()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gretsa-games-backup.json";a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);save();alert("Backup imported")}catch(err){alert("Invalid JSON backup")}};r.readAsText(file)}
+function resetData(){if(confirm("Reset all locally saved records to the sample data?")){data=structuredClone(initial);save()}}
+renderAll();
+</script>
+</body></html>
