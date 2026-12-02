@@ -60,9 +60,18 @@ if(savedUrl && savedKey){
 }
 $("connect").onclick=()=>{
  try{
-  client=supabase.createClient($("url").value.trim(),$("key").value.trim());
-  $("status").textContent="Client initialized. Test sign-in with an authorized account.";
- }catch(e){$("status").textContent=e.message}
+  const url=$("url").value.trim();
+  const key=$("key").value.trim();
+
+  localStorage.setItem("gretsa_supabase_url",url);
+  localStorage.setItem("gretsa_supabase_key",key);
+
+  client=supabase.createClient(url,key);
+
+  $("status").textContent="Connection saved and initialized.";
+ }catch(e){
+  $("status").textContent=e.message;
+ }
 };
 $("signin").onclick=async()=>{
  if(!client)return $("authstatus").textContent="Connect Supabase first.";
