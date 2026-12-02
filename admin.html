@@ -47,6 +47,17 @@ small{color:#5b6472}.notice{background:#fff4d6;padding:12px;border-radius:8px}
 <script>
 let client=null;
 const $=id=>document.getElementById(id);
+
+const savedUrl=localStorage.getItem("gretsa_supabase_url");
+const savedKey=localStorage.getItem("gretsa_supabase_key");
+
+if(savedUrl) $("url").value=savedUrl;
+if(savedKey) $("key").value=savedKey;
+
+if(savedUrl && savedKey){
+ client=supabase.createClient(savedUrl,savedKey);
+ $("status").textContent="Connection restored.";
+}
 $("connect").onclick=()=>{
  try{
   client=supabase.createClient($("url").value.trim(),$("key").value.trim());
